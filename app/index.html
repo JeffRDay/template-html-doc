@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Software Delivery Report Template</title>
+  </head>
+  <body>
+    <div id="app" x-data="reportApp()" x-init="init()">
+      <header class="report-header">
+        <div class="report-shell">
+          <p class="report-kicker" x-text="report.meta.kicker"></p>
+          <h1 class="report-title" x-text="report.meta.title"></h1>
+          <p class="report-summary" x-text="report.meta.summary"></p>
+
+          <div class="report-tags">
+            <template x-for="tag in report.meta.tags" :key="tag">
+              <span class="report-tag" x-text="tag"></span>
+            </template>
+          </div>
+
+          <div class="report-actions">
+            <button type="button" class="primary-button" @click="downloadDataFile()">
+              Download data.csv
+            </button>
+            <p class="source-pill">
+              <span class="source-pill-label">Source</span>
+              <span class="source-pill-divider">/</span>
+              <span x-text="report.dataSources.csv"></span>
+            </p>
+          </div>
+
+          <p class="data-note" x-show="!loadError" x-cloak>
+            Loaded <span class="data-note-strong" x-text="sampleDataRowCount"></span> rows across
+            <span class="data-note-strong" x-text="csvHeaders.length"></span> columns from
+            <span class="data-note-strong" x-text="report.dataSources.csv"></span>.
+          </p>
+          <p class="data-note data-note-error" x-show="loadError" x-cloak x-text="loadError"></p>
+        </div>
+      </header>
+
+      <main class="report-shell report-main">
+        <article class="report-flow">
+          <section class="report-section">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">Executive Summary</p>
+                <h2 class="section-title">Decision-ready signal for engineering and delivery leaders</h2>
+              </div>
+              <button
+                type="button"
+                class="secondary-button"
+                @click="expandedSummary = !expandedSummary"
+                x-text="expandedSummary ? 'Hide narrative' : 'Show narrative'"
+              ></button>
+            </div>
+
+            <div class="summary-grid">
+              <template x-for="card in report.summaryCards" :key="card.title">
+                <div class="summary-card">
+                  <p class="summary-card-title" x-text="card.title"></p>
+                  <p class="summary-card-value" x-text="card.value"></p>
+                  <p class="summary-card-text" x-text="card.text"></p>
+                </div>
+              </template>
+            </div>
+
+            <div class="prose-block" x-show="expandedSummary" x-cloak>
+              <template x-for="paragraph in report.executiveSummary" :key="paragraph">
+                <p x-text="paragraph"></p>
+              </template>
+            </div>
+          </section>
+
+          <section class="report-section">
+            <p class="section-kicker">Snapshot</p>
+            <h2 class="section-title">Engagement posture</h2>
+            <dl class="snapshot-grid">
+              <template x-for="metric in report.heroMetrics" :key="metric.label">
+                <div class="snapshot-card">
+                  <dt class="snapshot-label" x-text="metric.label"></dt>
+                  <dd class="snapshot-value" x-text="metric.value"></dd>
+                  <p class="snapshot-note" x-text="metric.note"></p>
+                </div>
+              </template>
+            </dl>
+          </section>
+
+          <section class="report-section">
+            <p class="section-kicker">Constraints</p>
+            <h2 class="section-title">Delivery and architecture guardrails</h2>
+            <ul class="constraint-list">
+              <template x-for="constraint in report.constraints" :key="constraint.title">
+                <li class="constraint-card">
+                  <p class="constraint-title" x-text="constraint.title"></p>
+                  <p class="constraint-detail" x-text="constraint.detail"></p>
+                </li>
+              </template>
+            </ul>
+          </section>
+
+          <section class="report-section">
+            <p class="section-kicker">Flow Diagram</p>
+            <h2 class="section-title">Report generation and review process</h2>
+            <div class="diagram-panel">
+              <pre id="report-mermaid" class="mermaid diagram-code" x-text="report.mermaid"></pre>
+            </div>
+          </section>
+
+          <section class="report-section">
+            <p class="section-kicker">Metric Evidence</p>
+            <h2 class="section-title">CSV-driven bar chart</h2>
+            <p class="section-copy">
+              When <code>data.csv</code> contains one label column and one or two numeric columns, the app derives a bar chart automatically. Otherwise this section explains why no chart was generated.
+            </p>
+            <div class="chart-panel" x-show="chartReady" x-cloak>
+              <canvas id="deliveryChart" class="report-chart" width="960" height="360"></canvas>
+            </div>
+            <p class="section-copy" x-show="!chartReady" x-cloak x-text="chartStatusMessage"></p>
+          </section>
+
+          <section class="report-section">
+            <p class="section-kicker">Action Register</p>
+            <h2 class="section-title">Grid.js view of any data.csv</h2>
+            <div class="filter-row" x-show="hasStatusColumn" x-cloak>
+              <button class="filter-chip" type="button" :class="{ 'filter-chip-active': statusFilter === 'all' }" @click="statusFilter = 'all'">All</button>
+              <button class="filter-chip" type="button" :class="{ 'filter-chip-active': statusFilter === 'At Risk' }" @click="statusFilter = 'At Risk'">At Risk</button>
+              <button class="filter-chip" type="button" :class="{ 'filter-chip-active': statusFilter === 'Improving' }" @click="statusFilter = 'Improving'">Improving</button>
+              <button class="filter-chip" type="button" :class="{ 'filter-chip-active': statusFilter === 'Healthy' }" @click="statusFilter = 'Healthy'">Healthy</button>
+            </div>
+            <div class="table-shell">
+              <div id="initiatives-grid" class="grid-shell"></div>
+            </div>
+          </section>
+
+          <section class="report-section">
+            <p class="section-kicker">Prompt Scaffold</p>
+            <h2 class="section-title">Reusable structure for LLM-generated reports</h2>
+            <div class="prompt-panel">
+              <pre class="prompt-block" x-text="report.promptTemplate"></pre>
+            </div>
+          </section>
+        </article>
+      </main>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

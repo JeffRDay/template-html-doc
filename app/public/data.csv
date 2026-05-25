@@ -1,0 +1,14 @@
+record_type,period,initiative,owner,status,risk,next_step,lead_time_under_7d,escaped_defects,architecture_risk,flow_risk,testing_risk,dependency_risk
+metric,Jan,,,,,,42,7,30,24,18,28
+metric,Feb,,,,,,45,6,28,25,18,29
+metric,Mar,,,,,,47,7,27,24,20,29
+metric,Apr,,,,,,55,5,25,23,19,27
+metric,May,,,,,,61,5,24,22,18,26
+metric,Jun,,,,,,68,4,22,20,16,24
+initiative,,Pull request review rotation,Platform Enablement,Improving,Medium,Codify review SLA and automated nudges.,,,,,,
+initiative,,Integration test stabilization,Quality Engineering,At Risk,High,Quarantine flaky suites and isolate shared fixtures.,,,,,,
+initiative,,Release dashboard consolidation,Delivery Ops,Healthy,Low,Expand adoption to program leads.,,,,,,
+initiative,,Service contract inventory,Architecture,Improving,Medium,Map ownership and deprecation windows.,,,,,,
+initiative,,Dependency upgrade cadence,Security,At Risk,High,Automate patch windows and triage exceptions.,,,,,,
+initiative,,Deployment rollback drills,SRE,Healthy,Low,Schedule quarterly game days.,,,,,,
+initiative,,Shared component governance,Frontend Guild,Improving,Medium,Publish ownership and contribution model.,,,,,,
