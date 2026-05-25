@@ -1,72 +1,114 @@
 # template-html-doc
 
-JavaScript-based template repository for generating responsive HTML reports with LLMs.
+Template repository for LLM-assisted HTML reports focused on software delivery, engineering effectiveness, and architecture reviews.
 
-The repo is designed for software development, software delivery, architecture, and engineering effectiveness reports where you need a mix of:
+The current implementation lives in [`app/`](/home/jday/49Labs/github/template-html-doc/app) as a Vite app that renders a single-column report with:
 
-- executive summaries
-- tables and action registers
-- process or architecture diagrams
-- lightweight interactive filtering
-- trend and composition charts
+- Alpine-driven state and interactions
+- Mermaid diagrams
+- Chart.js bar charts
+- Grid.js tables
+- plain CSS styling
+- a generic `data.csv` input model
 
-## Included libraries
+## What the sample does
 
-- `Alpine.js` for small interactive behaviors
-- `Tailwind CSS` for responsive layout and styling
-- `Mermaid` for process, flow, and architecture diagrams
-- `Grid.js` for searchable and sortable tables
-- `Chart.js` for delivery and risk visualizations
+The sample report in [app/index.html](/home/jday/49Labs/github/template-html-doc/app/index.html:1) is designed to read like a report rather than a dashboard. It includes:
 
-The template uses CDN-hosted browser libraries so the repo stays simple and easy for an LLM to modify without a build pipeline.
+- executive summary cards and narrative
+- a snapshot section
+- delivery and architecture constraints
+- a centered Mermaid flow diagram
+- a Chart.js bar chart inferred from `data.csv`
+- a Grid.js table inferred from whatever CSV headers are present
+- a reusable prompt scaffold for LLM-generated report content
+
+## Data contract
+
+The app expects a file named [app/public/data.csv](/home/jday/49Labs/github/template-html-doc/app/public/data.csv:1).
+
+There is no fixed schema for the table. Grid.js will infer columns from any headers in the CSV.
+
+The chart is inferred only when `data.csv` includes:
+
+- one label-like column such as `period`, `month`, `date`, `label`, `name`, or `x`
+- one or two numeric columns
+
+Status filter buttons appear only if the CSV includes a `status` column.
+
+## Stack
+
+The app currently uses:
+
+- `vite`
+- `alpinejs`
+- `mermaid`
+- `chart.js`
+- `gridjs`
+
+Styling is in [app/src/style.css](/home/jday/49Labs/github/template-html-doc/app/src/style.css:1). Report behavior and CSV/chart/table inference live in [app/src/main.js](/home/jday/49Labs/github/template-html-doc/app/src/main.js:1).
 
 ## Quick start
 
+From the app directory:
+
 ```bash
+cd app
 npm run dev
 ```
 
-Then open `http://127.0.0.1:4321`.
+Then open the local Vite URL shown in the terminal.
 
-## Repository structure
+To build for production:
 
-- `index.html`: showcase report demonstrating the built-in components
-- `assets/styles.css`: shared visual system and component styling
-- `assets/app.js`: Alpine.js application logic plus Grid.js, Mermaid, and Chart.js wiring
-- `data/showcase-report.js`: example report content model
-- `data/sample-report-data.csv`: sample monthly metrics and initiative rows used by the showcase report
-- `templates/report-template.html`: placeholder-oriented starting point for new reports
-- `server.js`: zero-dependency local preview server
+```bash
+cd app
+npm run build
+```
+
+## File map
+
+- [app/index.html](/home/jday/49Labs/github/template-html-doc/app/index.html:1): sample report markup
+- [app/src/main.js](/home/jday/49Labs/github/template-html-doc/app/src/main.js:1): Alpine app, CSV parsing, Mermaid render, Chart.js render, Grid.js render
+- [app/src/style.css](/home/jday/49Labs/github/template-html-doc/app/src/style.css:1): report styling
+- [app/public/data.csv](/home/jday/49Labs/github/template-html-doc/app/public/data.csv:1): sample CSV input
 
 ## LLM workflow
 
-1. Start from `templates/report-template.html` or clone `index.html`.
-2. Ask your LLM to produce:
-   - a CSV of monthly metrics and initiative rows
-   - mermaid diagram definitions
-   - section narrative text and metadata
-3. Put the structured narrative in a JavaScript data file like `data/showcase-report.js`.
-4. Put the evidence rows in a CSV like `data/sample-report-data.csv`.
-5. Adjust the page structure only when the engagement needs a new section type.
+1. Generate report copy for the sections already present in the sample report.
+2. Generate a `data.csv` file that matches the engagement.
+3. Replace the sample text in `app/src/main.js` with the new report metadata, narrative, constraints, and Mermaid definition.
+4. Replace `app/public/data.csv` with the new dataset.
+5. Reload the app and verify the inferred chart and Grid.js table still make sense for the CSV.
 
 ## Suggested prompt
 
 ```text
-Generate a responsive HTML report for a software delivery assessment using this repository's structure.
+Generate content for a single-column software delivery report using this repository template.
 
-Return structured content for:
-- title, kicker, summary, and tags
-- executive summary cards
-- narrative paragraphs
-- a Mermaid diagram
-- a CSV with monthly metric rows and initiative rows
-- constraints, risks, and recommended actions
+Return:
+- report title, kicker, summary, and 4 to 6 short tags
+- 3 executive summary cards with title, value, and supporting text
+- 2 to 4 executive summary paragraphs
+- 3 delivery or architecture constraints with short explanations
+- 1 Mermaid diagram that explains process, architecture, or operating flow
+- 1 CSV file named data.csv
 
-Use concise, evidence-based language suitable for engineering leaders and delivery stakeholders.
+Rules for data.csv:
+- the CSV can use any columns that fit the engagement
+- if you want the report chart to render, include 1 label-like column and 1 or 2 numeric columns
+- if you want status filtering in Grid.js, include a status column
+
+Writing style:
+- concise
+- evidence-based
+- specific to software delivery, engineering effectiveness, or architecture
+- suitable for engineering leaders and delivery stakeholders
+- no filler
 ```
 
 ## Notes
 
-- The showcase report is intentionally content-rich so you can use it as a reference output.
-- The showcase charts and Grid.js table are populated from `data/sample-report-data.csv`.
-- If you want fully offline reports, the next step is to vendor the browser libraries locally instead of using CDNs.
+- The report layout is intentionally single-column.
+- The table is generic; the chart is conditional.
+- `html2pdf.js` may still be installed in `app/package.json`, but PDF export is not currently used by the app.
