@@ -33,7 +33,7 @@ const reportData = {
   executiveSummary: [
     "The report template is now shaped like a narrative document instead of a dashboard. Readers can move from headline, to evidence, to action register without jumping across parallel columns.",
     "CSV-backed metrics and initiatives keep the data model simple for LLM workflows. A model can generate narrative copy plus a flat file of evidence without needing to understand page mechanics.",
-    "The sample bar chart and table demonstrate how the installed packages in /app can support delivery reporting without adding extra libraries."
+    "The sample scatter chart and table demonstrate how the installed packages in /app can support delivery reporting without adding extra libraries."
   ],
   constraints: [
     {
@@ -68,7 +68,7 @@ Return:
 - the CSV can use any columns that fit the engagement
 - if you want the report chart to render, include:
   1 label-like column such as period, month, date, label, or name
-  1 or 2 numeric columns for the bar chart series
+  1 or 2 numeric columns for the scatter chart series
 - if you want status filtering in Grid.js, include a status column
 
 Writing style:
@@ -192,7 +192,7 @@ function createReportApp() {
       this.chartContent = chartConfig;
       this.chartStatusMessage = chartConfig
         ? ""
-        : "No compatible chart fields were detected in data.csv. Add one label column such as period, month, date, label, or name and one or two numeric columns to generate the bar chart.";
+        : "No compatible chart fields were detected in data.csv. Add one label column such as period, month, date, label, or name and one or two numeric columns to generate the scatter chart.";
 
       this.report.summaryCards = [
         {
@@ -210,7 +210,7 @@ function createReportApp() {
           value: chartConfig ? "Enabled" : "Not detected",
           text: chartConfig
             ? `Using ${chartConfig.seriesNames.join(" + ")} against ${chartConfig.xAxis.toLowerCase()}.`
-            : "Add a label column and numeric columns if you want the bar chart to render."
+            : "Add a label column and numeric columns if you want the scatter chart to render."
         }
       ];
 
@@ -279,12 +279,19 @@ function createReportApp() {
         labels: chartRows.map((row) => row[labelHeader]),
         datasets: seriesHeaders.map((header, index) => ({
           label: this.formatHeader(header),
-          data: chartRows.map((row) => this.toNumber(row[header])),
+          data: chartRows.map((row, rowIndex) => ({
+            x: rowIndex + 1,
+            y: this.toNumber(row[header])
+          })),
           backgroundColor: palette[index][0],
           borderColor: palette[index][1],
           borderWidth: 1,
-          borderRadius: 8,
-          maxBarThickness: 56
+          pointRadius: 6,
+          pointHoverRadius: 7,
+          pointBackgroundColor: palette[index][1],
+          pointBorderColor: "#ffffff",
+          pointBorderWidth: 1.5,
+          showLine: false
         })),
         seriesNames: seriesHeaders.map((header) => this.formatHeader(header)),
         hints: chartRows.map((row) =>
@@ -324,9 +331,8 @@ function createReportApp() {
       }
 
       this.deliveryChart = new Chart(canvas, {
-        type: "bar",
+        type: "scatter",
         data: {
-          labels: this.chartContent.labels,
           datasets: this.chartContent.datasets
         },
         options: {
@@ -361,22 +367,34 @@ function createReportApp() {
             },
             tooltip: {
               callbacks: {
-                title: (items) => items[0]?.label || "",
+                title: (items) => {
+                  const pointIndex = (items[0]?.raw?.x || 1) - 1;
+                  return this.chartContent.labels[pointIndex] || "";
+                },
                 label: (context) => `${context.dataset.label}: ${context.formattedValue}`
               }
             }
           },
           scales: {
             x: {
+              type: "linear",
+              beginAtZero: false,
               ticks: {
+                stepSize: 1,
                 color: "#475569",
                 font: {
                   family: "Trebuchet MS, Segoe UI, sans-serif",
                   size: 12
-                }
+                },
+                callback: (value) => this.chartContent.labels[value - 1] || ""
               },
               grid: {
                 display: false
+              },
+              min: 0.5,
+              max: this.chartContent.labels.length + 0.5,
+              afterBuildTicks: (scale) => {
+                scale.ticks = this.chartContent.labels.map((_, index) => ({ value: index + 1 }));
               },
               title: {
                 display: true,
