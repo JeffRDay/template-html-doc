@@ -9,7 +9,7 @@ The current implementation lives in [`app/`](/home/jday/49Labs/github/template-h
 - Chart.js bar charts
 - Grid.js tables
 - plain CSS styling
-- a generic `data.csv` input model
+- a bundled `data.csv` input model
 
 ## What the sample does
 
@@ -25,7 +25,7 @@ The sample report in [app/index.html](/home/jday/49Labs/github/template-html-doc
 
 ## Data contract
 
-The app expects a file named [app/public/data.csv](/home/jday/49Labs/github/template-html-doc/app/public/data.csv:1).
+The app expects a file named [app/src/data.csv](/home/jday/49Labs/github/template-html-doc/app/src/data.csv:1).
 
 There is no fixed schema for the table. Grid.js will infer columns from any headers in the CSV.
 
@@ -48,6 +48,14 @@ The app currently uses:
 
 Styling is in [app/src/style.css](/home/jday/49Labs/github/template-html-doc/app/src/style.css:1). Report behavior and CSV/chart/table inference live in [app/src/main.js](/home/jday/49Labs/github/template-html-doc/app/src/main.js:1).
 
+## Portable output
+
+`npm run build` now produces a standalone file at [app/dist/report.html](/home/jday/49Labs/github/template-html-doc/app/dist/report.html:1).
+
+That file has the report CSS, JavaScript, and CSV data embedded so it can be sent as a single HTML document and opened directly in a browser.
+
+The portable export currently relies on a single bundled app script so Mermaid can render correctly inside the standalone file.
+
 ## Quick start
 
 From the app directory:
@@ -66,19 +74,26 @@ cd app
 npm run build
 ```
 
+To build the normal Vite site output without the portable export step:
+
+```bash
+cd app
+npm run build:site
+```
+
 ## File map
 
 - [app/index.html](/home/jday/49Labs/github/template-html-doc/app/index.html:1): sample report markup
 - [app/src/main.js](/home/jday/49Labs/github/template-html-doc/app/src/main.js:1): Alpine app, CSV parsing, Mermaid render, Chart.js render, Grid.js render
 - [app/src/style.css](/home/jday/49Labs/github/template-html-doc/app/src/style.css:1): report styling
-- [app/public/data.csv](/home/jday/49Labs/github/template-html-doc/app/public/data.csv:1): sample CSV input
+- [app/src/data.csv](/home/jday/49Labs/github/template-html-doc/app/src/data.csv:1): bundled sample CSV input
 
 ## LLM workflow
 
 1. Generate report copy for the sections already present in the sample report.
 2. Generate a `data.csv` file that matches the engagement.
 3. Replace the sample text in `app/src/main.js` with the new report metadata, narrative, constraints, and Mermaid definition.
-4. Replace `app/public/data.csv` with the new dataset.
+4. Replace `app/src/data.csv` with the new dataset.
 5. Reload the app and verify the inferred chart and Grid.js table still make sense for the CSV.
 
 ## Suggested prompt
@@ -111,4 +126,5 @@ Writing style:
 
 - The report layout is intentionally single-column.
 - The table is generic; the chart is conditional.
+- `npm run build` is the portable-report path. `npm run build:site` is the normal Vite site build.
 - `html2pdf.js` may still be installed in `app/package.json`, but PDF export is not currently used by the app.

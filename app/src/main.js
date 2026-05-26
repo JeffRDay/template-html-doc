@@ -3,6 +3,7 @@ import Chart from "chart.js/auto";
 import { Grid, html } from "gridjs";
 import "gridjs/dist/theme/mermaid.css";
 import mermaid from "mermaid";
+import embeddedCsv from "./data.csv?raw";
 import "./style.css";
 
 const reportData = {
@@ -14,7 +15,7 @@ const reportData = {
     tags: ["Vite", "Alpine", "Mermaid", "Chart.js", "CSS", "CSV-backed"]
   },
   dataSources: {
-    csv: "/data.csv"
+    csv: "embedded data.csv"
   },
   heroMetrics: [
     {
@@ -116,13 +117,7 @@ function createReportApp() {
     },
 
     async loadSampleData() {
-      const response = await fetch(this.report.dataSources.csv);
-
-      if (!response.ok) {
-        throw new Error(`Failed to load data.csv: ${response.status}`);
-      }
-
-      const { headers, rows } = this.parseCsv(await response.text());
+      const { headers, rows } = this.parseCsv(embeddedCsv);
       this.csvHeaders = headers;
       this.sampleDataRowCount = rows.length;
       this.applyData(rows);
@@ -487,10 +482,12 @@ function createReportApp() {
 
     downloadDataFile() {
       const link = document.createElement("a");
-      link.href = this.report.dataSources.csv;
+      const file = new Blob([embeddedCsv], { type: "text/csv;charset=utf-8" });
+      link.href = URL.createObjectURL(file);
       link.download = "data.csv";
       document.body.appendChild(link);
       link.click();
+      URL.revokeObjectURL(link.href);
       link.remove();
     }
   };
